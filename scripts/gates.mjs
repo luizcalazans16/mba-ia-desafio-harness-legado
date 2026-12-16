@@ -145,14 +145,16 @@ async function sourceRules() {
 const checks = []
 if (wants('G1')) checks.push(['G1 tipos (api)', typecheck('api')], ['G1 tipos (web)', typecheck('web')])
 if (wants('G2')) checks.push(['G2 lint', lint()])
-if (wants('G3')) checks.push(['G3 testes unitários', unitTests()])
 if (wants('G4', 'G6', 'G7', 'G8', 'G9')) checks.push(['G4/G6/G7/G9 imports (api)', dependencies('api/src')], ['G8/G9 imports (web)', dependencies('web/src')])
 if (wants('G10')) checks.push(['G10 código e dependências sem uso', unused()])
 if (wants('G5', 'G11', 'G12')) checks.push(['G5/G11/G12 regras de código', sourceRules()])
+// Os testes rodam sozinhos, depois dos outros: disputando CPU, o vitest às vezes sai com erro
+// ao encerrar o worker mesmo com todos os testes passando.
+if (wants('G3')) checks.push(['G3 testes unitários', unitTests])
 
 const all = []
-for (const [name, promise] of checks) {
-  const { log, violations } = await promise
+for (const [name, check] of checks) {
+  const { log, violations } = await (typeof check === 'function' ? check() : check)
   const own = only ? violations.filter(([id]) => only.includes(id)) : violations
   console.log(`\n=== ${name}: ${own.length === 0 ? 'ok' : `${own.length} violação(ões)`}`)
   if (own.length > 0 && log.trim()) console.log(log.trim())

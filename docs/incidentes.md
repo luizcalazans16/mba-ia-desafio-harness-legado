@@ -63,3 +63,16 @@ passou a usar `os.tmpdir()`. O exemplo versionado da regra está em
 `kit-gates/violacoes/G11-endereco-fixo/`.
 
 **Commits.** `4331457` (regra G11) e `483ddad` (exemplo de violação da G11).
+
+## 5. G3 intermitente barrou um commit limpo
+
+**O que aconteceu.** O agente montou os gates rodando tudo em paralelo. Em cerca de 1 rodada
+a cada 5, o vitest saía com erro ao encerrar o worker ("Timeout terminating forks worker"),
+com todos os testes passando, e o hook bloqueou o commit do registro de incidentes com
+`G3 api vitest falhou`. Trocar o pool para `threads` não resolveu (1 falha em 12 rodadas).
+
+**Mudança no harness.** `scripts/gates.mjs` roda os testes unitários sozinhos, depois das
+outras verificações, e `api/vitest.config.mts` usa `pool: 'threads'`. Foram 15 rodadas
+seguidas sem falha. Gate que oscila ensina o agente a ignorar o gate.
+
+**Commit.** o mesmo commit que acrescenta esta entrada (`git log -1 -- docs/incidentes.md`).
