@@ -1,3 +1,5 @@
+# Postgres de uma cópia do Balcão. O `npm run up` sobe um projeto compose por cópia
+# (-p <nome-da-cópia>), com a porta em BALCAO_DB_PORT e um volume próprio.
 services:
   db:
     image: postgres:16
@@ -6,9 +8,14 @@ services:
       POSTGRES_PASSWORD: balcao
       POSTGRES_DB: balcao
     ports:
-      - "5432:5432"
+      - "${BALCAO_DB_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U balcao -d balcao"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
 
 volumes:
   pgdata:

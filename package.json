@@ -1,0 +1,24 @@
+{
+  "name": "balcao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Harness do Balcão: subir/derrubar cópias, gates e hooks",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node scripts/balcao.mjs up",
+    "down": "node scripts/balcao.mjs down",
+    "status": "node scripts/balcao.mjs status",
+    "gates": "node scripts/gates.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "dependency-cruiser": "^17.4.3",
+    "eslint": "^10.17.0",
+    "knip": "^6.56.0",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0"
+  }
+}
