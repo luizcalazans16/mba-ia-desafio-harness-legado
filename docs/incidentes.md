@@ -75,4 +75,4 @@ com todos os testes passando, e o hook bloqueou o commit do registro de incident
 outras verificações, e `api/vitest.config.mts` usa `pool: 'threads'`. Foram 15 rodadas
 seguidas sem falha. Gate que oscila ensina o agente a ignorar o gate.
 
-**Commit.** o mesmo commit que acrescenta esta entrada (`git log -1 -- docs/incidentes.md`).
+**Commit.** `da4dda0`.
