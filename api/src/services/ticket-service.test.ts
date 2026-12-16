@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { TicketService, formatTicketRef } from './ticket-service'
-import { HttpError } from '../http/errors'
-import { CurrentUser, Ticket } from '../domain/ticket'
+import { TicketService } from './ticket-service'
+import { formatTicketRef } from './notification-service'
+import { AppError } from '../domain/errors'
+import { CurrentUser, Reply, Ticket } from '../domain/ticket'
 import { TicketFilter, TicketRepository, TicketUpdate } from '../repositories/ticket-repository'
 import { ReplyRepository } from '../repositories/reply-repository'
+import { UserRepository } from '../repositories/user-repository'
 
 class FakeTicketRepository implements TicketRepository {
   items: Ticket[] = []
@@ -54,13 +56,22 @@ class FakeTicketRepository implements TicketRepository {
 }
 
 class FakeReplyRepository implements ReplyRepository {
-  items: any[] = []
+  items: Reply[] = []
 
   async create(data: { ticketId: string; authorId: string; body: string }) {
-    const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date() }
+    const author = { id: data.authorId, name: 'Autor', role: 'customer' as const }
+    const reply = { id: `reply-${this.items.length + 1}`, ...data, createdAt: new Date(), author }
     this.items.push(reply)
     return reply
   }
+}
+
+const noUsers: UserRepository = {
+  findById: async () => null,
+  findByEmail: async () => null,
+  create: async () => {
+    throw new Error('não usado')
+  },
 }
 
 const customer: CurrentUser = { id: 'c1', role: 'customer' }
@@ -70,8 +81,8 @@ const otherAgent: CurrentUser = { id: 'a2', role: 'agent' }
 const admin: CurrentUser = { id: 'adm', role: 'admin' }
 
 async function expectHttpError(promise: Promise<unknown>, status: number, code: string) {
-  const err: any = await promise.catch((e) => e)
-  expect(err).toBeInstanceOf(HttpError)
+  const err = (await promise.catch((e) => e)) as AppError
+  expect(err).toBeInstanceOf(AppError)
   expect(err.status).toBe(status)
   expect(err.code).toBe(code)
 }
@@ -84,7 +95,7 @@ describe('TicketService', () => {
   beforeEach(() => {
     tickets = new FakeTicketRepository()
     replies = new FakeReplyRepository()
-    service = new TicketService(tickets, replies)
+    service = new TicketService(tickets, replies, noUsers)
   })
 
   const valid = { title: 'Problema no app', description: 'O aplicativo fecha sozinho ao abrir' }

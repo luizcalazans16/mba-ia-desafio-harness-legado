@@ -5,3 +5,7 @@ export const prisma = new PrismaClient({
   datasources: { db: { url: env.DATABASE_URL } },
   log: env.NODE_ENV === 'development' ? ['warn', 'error'] : ['error'],
 })
+
+export async function pingDatabase() {
+  await prisma.$queryRaw`SELECT 1`
+}
