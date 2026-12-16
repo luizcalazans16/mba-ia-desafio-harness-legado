@@ -1,0 +1,4 @@
+// Segundo PrismaClient, como o worker fazia: ignora a configuração de api/src/config.
+import { PrismaClient as Cliente } from '@prisma/client'
+
+export const banco = new Cliente()

@@ -1,0 +1,2 @@
+// Endereço fixo fora de web/src/config/: a segunda cópia passaria a falar com a API da primeira.
+export const linkSuporte = `http://127.0.0.1:4000/api/health`
